@@ -1,0 +1,154 @@
+# GitLeaks Configuration for XpertGroup
+# This configuration defines rules for detecting secrets in code
+
+title = "XpertGroup GitLeaks Configuration"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "aws-access-token"
+description = "AWS Access Token"
+regex = '''(A3T[A-Z0-9]|AKIA|AGPA|AIDA|AROA|AIPA|ANPA|ANVA|ASIA)[A-Z0-9]{16}'''
+keywords = [
+    "AKIA",
+    "AGPA",
+    "AIDA",
+    "AROA",
+    "AIPA",
+    "ANPA",
+    "ANVA",
+    "ASIA",
+]
+
+[[rules]]
+id = "aws-secret-key"
+description = "AWS Secret Key"
+regex = '''(?i)aws(.{0,20})?(?-i)['\"][0-9a-zA-Z\/+]{40}['\"]'''
+keywords = [
+    "aws_secret",
+    "secret_access_key",
+]
+
+[[rules]]
+id = "azure-client-secret"
+description = "Azure Client Secret"
+regex = '''(?i)(azure|az)(.{0,20})?client(.{0,20})?secret(.{0,20})?['\"][0-9a-zA-Z\-_~\.]{34}['\"]'''
+keywords = [
+    "azure_client_secret",
+    "az_client_secret",
+]
+
+[[rules]]
+id = "github-token"
+description = "GitHub Token"
+regex = '''gh[pousr]_[A-Za-z0-9_]{36,251}'''
+keywords = [
+    "github_token",
+    "gh_token",
+    "ghp_",
+    "gho_",
+    "ghu_",
+    "ghs_",
+    "ghr_",
+]
+
+[[rules]]
+id = "slack-webhook"
+description = "Slack Webhook"
+regex = '''https://hooks\.slack\.com/services/[A-Za-z0-9+/]{44,46}'''
+keywords = [
+    "slack",
+    "webhook",
+]
+
+[[rules]]
+id = "sonar-token"
+description = "SonarCloud Token"
+regex = '''(?i)sonar(.{0,20})?['\"][0-9a-f]{40}['\"]'''
+keywords = [
+    "sonar_token",
+    "sonarcloud",
+]
+
+[[rules]]
+id = "snyk-token"
+description = "Snyk Token"
+regex = '''(?i)snyk(.{0,20})?['\"][0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}['\"]'''
+keywords = [
+    "snyk_token",
+    "snyk_api",
+]
+
+[[rules]]
+id = "private-key"
+description = "Private Key"
+regex = '''-----BEGIN (RSA|OPENSSH|DSA|EC|PGP) PRIVATE KEY-----'''
+keywords = [
+    "BEGIN RSA PRIVATE KEY",
+    "BEGIN OPENSSH PRIVATE KEY",
+    "BEGIN DSA PRIVATE KEY",
+    "BEGIN EC PRIVATE KEY",
+    "BEGIN PGP PRIVATE KEY",
+]
+
+[[rules]]
+id = "jwt-token"
+description = "JWT Token"
+regex = '''eyJ[A-Za-z0-9_-]*\.eyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]*'''
+keywords = [
+    "jwt",
+    "token",
+]
+
+[[rules]]
+id = "database-url"
+description = "Database Connection String"
+regex = '''(?i)(postgres|mysql|mongodb|redis)://[^\s'"]+'''
+keywords = [
+    "postgres://",
+    "mysql://",
+    "mongodb://",
+    "redis://",
+]
+
+# Allowlist for false positives
+[[allowlist]]
+description = "Ignore test files"
+paths = [
+    '''.*_test\.go''',
+    '''.*\.test\.js''',
+    '''tests/.*''',
+    '''test/.*''',
+    '''.*\.spec\.js''',
+    '''.*\.spec\.ts''',
+]
+
+[[allowlist]]
+description = "Ignore placeholder values"
+regexes = [
+    '''placeholder''',
+    '''example\.com''',
+    '''localhost''',
+    '''127\.0\.0\.1''',
+    '''0\.0\.0\.0''',
+    '''xxxxxxx''',
+    '''your_token_here''',
+    '''replace_with_actual''',
+]
+
+[[allowlist]]
+description = "Ignore documentation"
+paths = [
+    '''README\.md''',
+    '''docs/.*\.md''',
+    '''\.github/.*\.md''',
+]
+
+[[allowlist]]
+description = "Ignore configuration templates"
+paths = [
+    '''.*\.template''',
+    '''.*\.example''',
+    '''config/.*\.example''',
+]

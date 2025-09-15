@@ -1,0 +1,300 @@
+# Azure Monitor Action Groups for XpertGroup Alert Management
+
+# Critical Security Team Action Group
+apiVersion: insights.azure.com/v1
+kind: ActionGroup
+metadata:
+  name: security-team-critical
+  annotations:
+    description: "Critical security incidents requiring immediate response (P0)"
+spec:
+  displayName: "Security Team - Critical Alerts"
+  shortName: "SecCrit"
+  enabled: true
+
+  # Email notifications
+  emailReceivers:
+    - name: "security-lead"
+      emailAddress: "security-lead@xpertgroup.com"
+      useCommonAlertSchema: true
+    - name: "ciso"
+      emailAddress: "ciso@xpertgroup.com"
+      useCommonAlertSchema: true
+    - name: "incident-response"
+      emailAddress: "incident-response@xpertgroup.com"
+      useCommonAlertSchema: true
+
+  # SMS notifications for critical alerts
+  smsReceivers:
+    - name: "security-oncall"
+      countryCode: "1"
+      phoneNumber: "5551234567"
+    - name: "security-lead-mobile"
+      countryCode: "1"
+      phoneNumber: "5551234568"
+
+  # Voice calls for P0 incidents
+  voiceReceivers:
+    - name: "security-oncall-voice"
+      countryCode: "1"
+      phoneNumber: "5551234567"
+
+  # Webhook notifications
+  webhookReceivers:
+    - name: "slack-security-critical"
+      serviceUri: "https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXXXXXXXXXXXXXXXXXX"
+      useCommonAlertSchema: true
+    - name: "pagerduty-security"
+      serviceUri: "https://events.pagerduty.com/integration/XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX/enqueue"
+      useCommonAlertSchema: true
+    - name: "teams-security"
+      serviceUri: "https://outlook.office.com/webhook/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX@XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX/IncomingWebhook/XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
+      useCommonAlertSchema: true
+
+  # Azure Functions for automated response
+  azureFunctionReceivers:
+    - name: "security-automation"
+      functionAppResourceId: "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.Web/sites/security-automation-func"
+      functionName: "SecurityIncidentResponse"
+      httpTriggerUrl: "https://security-automation-func.azurewebsites.net/api/SecurityIncidentResponse?code=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+      useCommonAlertSchema: true
+
+  # Logic Apps for workflow automation
+  logicAppReceivers:
+    - name: "incident-workflow"
+      resourceId: "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.Logic/workflows/security-incident-workflow"
+      callbackUrl: "https://prod-XX.eastus.logic.azure.com:443/workflows/XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX/triggers/manual/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+      useCommonAlertSchema: true
+
+---
+# High Priority Security Team Action Group
+apiVersion: insights.azure.com/v1
+kind: ActionGroup
+metadata:
+  name: security-team-high
+spec:
+  displayName: "Security Team - High Priority Alerts"
+  shortName: "SecHigh"
+  enabled: true
+
+  emailReceivers:
+    - name: "security-team"
+      emailAddress: "security-team@xpertgroup.com"
+      useCommonAlertSchema: true
+    - name: "devops-security"
+      emailAddress: "devops-security@xpertgroup.com"
+      useCommonAlertSchema: true
+
+  smsReceivers:
+    - name: "security-oncall"
+      countryCode: "1"
+      phoneNumber: "5551234567"
+
+  webhookReceivers:
+    - name: "slack-security-high"
+      serviceUri: "https://hooks.slack.com/services/T00000000/B00000000/YYYYYYYYYYYYYYYYYYYYYYYY"
+      useCommonAlertSchema: true
+
+---
+# Medium Priority Security Team Action Group
+apiVersion: insights.azure.com/v1
+kind: ActionGroup
+metadata:
+  name: security-team-medium
+spec:
+  displayName: "Security Team - Medium Priority Alerts"
+  shortName: "SecMed"
+  enabled: true
+
+  emailReceivers:
+    - name: "security-team"
+      emailAddress: "security-team@xpertgroup.com"
+      useCommonAlertSchema: true
+
+  webhookReceivers:
+    - name: "slack-security-medium"
+      serviceUri: "https://hooks.slack.com/services/T00000000/B00000000/ZZZZZZZZZZZZZZZZZZZZZZZZ"
+      useCommonAlertSchema: true
+
+---
+# Operations Team Action Group
+apiVersion: insights.azure.com/v1
+kind: ActionGroup
+metadata:
+  name: operations-team
+spec:
+  displayName: "Operations Team"
+  shortName: "Ops"
+  enabled: true
+
+  emailReceivers:
+    - name: "operations-team"
+      emailAddress: "operations@xpertgroup.com"
+      useCommonAlertSchema: true
+    - name: "devops-team"
+      emailAddress: "devops@xpertgroup.com"
+      useCommonAlertSchema: true
+
+  smsReceivers:
+    - name: "ops-oncall"
+      countryCode: "1"
+      phoneNumber: "5551234569"
+
+  webhookReceivers:
+    - name: "slack-operations"
+      serviceUri: "https://hooks.slack.com/services/T00000000/B00000000/AAAAAAAAAAAAAAAAAAAAAAAA"
+      useCommonAlertSchema: true
+
+---
+# Compliance Team Action Group
+apiVersion: insights.azure.com/v1
+kind: ActionGroup
+metadata:
+  name: compliance-team
+spec:
+  displayName: "Compliance Team"
+  shortName: "Comp"
+  enabled: true
+
+  emailReceivers:
+    - name: "compliance-team"
+      emailAddress: "compliance@xpertgroup.com"
+      useCommonAlertSchema: true
+    - name: "legal-team"
+      emailAddress: "legal@xpertgroup.com"
+      useCommonAlertSchema: true
+
+  webhookReceivers:
+    - name: "slack-compliance"
+      serviceUri: "https://hooks.slack.com/services/T00000000/B00000000/BBBBBBBBBBBBBBBBBBBBBBBB"
+      useCommonAlertSchema: true
+
+---
+# Executive Team Action Group (for business-critical incidents)
+apiVersion: insights.azure.com/v1
+kind: ActionGroup
+metadata:
+  name: executive-team
+spec:
+  displayName: "Executive Team - Business Critical"
+  shortName: "Exec"
+  enabled: true
+
+  emailReceivers:
+    - name: "cio"
+      emailAddress: "cio@xpertgroup.com"
+      useCommonAlertSchema: true
+    - name: "ceo"
+      emailAddress: "ceo@xpertgroup.com"
+      useCommonAlertSchema: true
+
+  smsReceivers:
+    - name: "cio-mobile"
+      countryCode: "1"
+      phoneNumber: "5551234570"
+
+---
+# Development Team Action Group
+apiVersion: insights.azure.com/v1
+kind: ActionGroup
+metadata:
+  name: development-team
+spec:
+  displayName: "Development Team"
+  shortName: "Dev"
+  enabled: true
+
+  emailReceivers:
+    - name: "development-team"
+      emailAddress: "dev-team@xpertgroup.com"
+      useCommonAlertSchema: true
+
+  webhookReceivers:
+    - name: "slack-development"
+      serviceUri: "https://hooks.slack.com/services/T00000000/B00000000/CCCCCCCCCCCCCCCCCCCCCCCC"
+      useCommonAlertSchema: true
+
+---
+# Customer Success Team Action Group (for customer-facing issues)
+apiVersion: insights.azure.com/v1
+kind: ActionGroup
+metadata:
+  name: customer-success-team
+spec:
+  displayName: "Customer Success Team"
+  shortName: "CS"
+  enabled: true
+
+  emailReceivers:
+    - name: "customer-success"
+      emailAddress: "customer-success@xpertgroup.com"
+      useCommonAlertSchema: true
+
+  webhookReceivers:
+    - name: "slack-customer-success"
+      serviceUri: "https://hooks.slack.com/services/T00000000/B00000000/DDDDDDDDDDDDDDDDDDDDDDDD"
+      useCommonAlertSchema: true
+
+---
+# Automated Response Action Group
+apiVersion: insights.azure.com/v1
+kind: ActionGroup
+metadata:
+  name: automated-response
+spec:
+  displayName: "Automated Security Response"
+  shortName: "AutoSec"
+  enabled: true
+
+  # Automated response functions
+  azureFunctionReceivers:
+    - name: "auto-isolate-compromised-vm"
+      functionAppResourceId: "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.Web/sites/security-automation-func"
+      functionName: "IsolateCompromisedVM"
+      httpTriggerUrl: "https://security-automation-func.azurewebsites.net/api/IsolateCompromisedVM?code=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+      useCommonAlertSchema: true
+
+    - name: "block-suspicious-ip"
+      functionAppResourceId: "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.Web/sites/security-automation-func"
+      functionName: "BlockSuspiciousIP"
+      httpTriggerUrl: "https://security-automation-func.azurewebsites.net/api/BlockSuspiciousIP?code=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+      useCommonAlertSchema: true
+
+    - name: "rotate-compromised-secrets"
+      functionAppResourceId: "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.Web/sites/security-automation-func"
+      functionName: "RotateCompromisedSecrets"
+      httpTriggerUrl: "https://security-automation-func.azurewebsites.net/api/RotateCompromisedSecrets?code=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+      useCommonAlertSchema: true
+
+  # Logic app workflows
+  logicAppReceivers:
+    - name: "incident-enrichment"
+      resourceId: "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.Logic/workflows/incident-enrichment-workflow"
+      callbackUrl: "https://prod-XX.eastus.logic.azure.com:443/workflows/XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX/triggers/manual/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY"
+      useCommonAlertSchema: true
+
+    - name: "threat-hunting-workflow"
+      resourceId: "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.Logic/workflows/threat-hunting-workflow"
+      callbackUrl: "https://prod-XX.eastus.logic.azure.com:443/workflows/XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX/triggers/manual/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ"
+      useCommonAlertSchema: true
+
+---
+# Testing Action Group (for alert rule testing)
+apiVersion: insights.azure.com/v1
+kind: ActionGroup
+metadata:
+  name: testing-alerts
+spec:
+  displayName: "Testing - Alert Validation"
+  shortName: "Test"
+  enabled: false  # Disabled by default, enable only during testing
+
+  emailReceivers:
+    - name: "test-alerts"
+      emailAddress: "test-alerts@xpertgroup.com"
+      useCommonAlertSchema: true
+
+  webhookReceivers:
+    - name: "slack-testing"
+      serviceUri: "https://hooks.slack.com/services/T00000000/B00000000/TESTING123456789012345678"
+      useCommonAlertSchema: true

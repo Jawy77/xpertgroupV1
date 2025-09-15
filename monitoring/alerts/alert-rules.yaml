@@ -1,0 +1,357 @@
+# Azure Monitor Alert Rules for XpertGroup Security Monitoring
+
+# Critical Security Alert Rules
+apiVersion: insights.azure.com/v1
+kind: ScheduledQueryRule
+metadata:
+  name: critical-security-incidents
+  annotations:
+    description: "Monitors for critical security incidents requiring immediate response"
+spec:
+  displayName: "Critical Security Incidents"
+  description: "Alert when critical security incidents are detected in the system"
+  severity: 0  # Critical
+  enabled: true
+  evaluationFrequency: PT5M  # Every 5 minutes
+  windowSize: PT10M  # 10 minute window
+  scopes:
+    - "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.OperationalInsights/workspaces/${WORKSPACE_NAME}"
+
+  criteria:
+    allOf:
+      - query: |
+          SecurityAlert
+          | where TimeGenerated > ago(10m)
+          | where AlertSeverity == "Critical"
+          | where Status == "Active"
+          | summarize AlertCount = count() by AlertName, CompromisedEntity
+          | where AlertCount > 0
+        timeAggregation: Count
+        operator: GreaterThan
+        threshold: 0
+
+  actions:
+    - actionGroupId: "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.Insights/actionGroups/security-team-critical"
+
+---
+# High Priority Security Alert
+apiVersion: insights.azure.com/v1
+kind: ScheduledQueryRule
+metadata:
+  name: high-security-incidents
+spec:
+  displayName: "High Priority Security Incidents"
+  description: "Alert for high severity security incidents"
+  severity: 1  # High
+  enabled: true
+  evaluationFrequency: PT10M
+  windowSize: PT20M
+  scopes:
+    - "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.OperationalInsights/workspaces/${WORKSPACE_NAME}"
+
+  criteria:
+    allOf:
+      - query: |
+          SecurityAlert
+          | where TimeGenerated > ago(20m)
+          | where AlertSeverity == "High"
+          | where Status == "Active"
+          | summarize AlertCount = count() by AlertName
+          | where AlertCount > 0
+        timeAggregation: Count
+        operator: GreaterThan
+        threshold: 0
+
+  actions:
+    - actionGroupId: "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.Insights/actionGroups/security-team-high"
+
+---
+# Failed Authentication Attempts
+apiVersion: insights.azure.com/v1
+kind: ScheduledQueryRule
+metadata:
+  name: excessive-failed-logins
+spec:
+  displayName: "Excessive Failed Login Attempts"
+  description: "Alert when there are too many failed login attempts from a single IP"
+  severity: 2  # Medium
+  enabled: true
+  evaluationFrequency: PT15M
+  windowSize: PT30M
+  scopes:
+    - "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.OperationalInsights/workspaces/${WORKSPACE_NAME}"
+
+  criteria:
+    allOf:
+      - query: |
+          SigninLogs
+          | where TimeGenerated > ago(30m)
+          | where ResultType != 0  # Failed logins
+          | summarize FailedAttempts = count() by IPAddress
+          | where FailedAttempts > 20
+        timeAggregation: Count
+        operator: GreaterThan
+        threshold: 0
+
+  actions:
+    - actionGroupId: "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.Insights/actionGroups/security-team-medium"
+
+---
+# Unusual Administrative Activity
+apiVersion: insights.azure.com/v1
+kind: ScheduledQueryRule
+metadata:
+  name: unusual-admin-activity
+spec:
+  displayName: "Unusual Administrative Activity"
+  description: "Alert on unusual administrative operations"
+  severity: 1  # High
+  enabled: true
+  evaluationFrequency: PT15M
+  windowSize: PT1H
+  scopes:
+    - "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.OperationalInsights/workspaces/${WORKSPACE_NAME}"
+
+  criteria:
+    allOf:
+      - query: |
+          AuditLogs
+          | where TimeGenerated > ago(1h)
+          | where Category == "RoleManagement" or Category == "UserManagement"
+          | where OperationName contains "Add" or OperationName contains "Remove" or OperationName contains "Delete"
+          | where Result == "Success"
+          | summarize Operations = count() by UserPrincipalName, bin(TimeGenerated, 15m)
+          | where Operations > 5
+        timeAggregation: Count
+        operator: GreaterThan
+        threshold: 0
+
+  actions:
+    - actionGroupId: "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.Insights/actionGroups/security-team-high"
+
+---
+# Key Vault Unauthorized Access
+apiVersion: insights.azure.com/v1
+kind: ScheduledQueryRule
+metadata:
+  name: key-vault-unauthorized-access
+spec:
+  displayName: "Key Vault Unauthorized Access"
+  description: "Alert on unauthorized Key Vault access attempts"
+  severity: 1  # High
+  enabled: true
+  evaluationFrequency: PT5M
+  windowSize: PT15M
+  scopes:
+    - "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.KeyVault/vaults/${KEY_VAULT_NAME}"
+
+  criteria:
+    allOf:
+      - query: |
+          KeyVaultData
+          | where TimeGenerated > ago(15m)
+          | where ResultType != "Success"
+          | where OperationName in ("SecretGet", "SecretSet", "KeyGet", "KeyCreate")
+          | summarize UnauthorizedAttempts = count() by CallerIPAddress
+          | where UnauthorizedAttempts > 3
+        timeAggregation: Count
+        operator: GreaterThan
+        threshold: 0
+
+  actions:
+    - actionGroupId: "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.Insights/actionGroups/security-team-high"
+
+---
+# Container Security Violations
+apiVersion: insights.azure.com/v1
+kind: ScheduledQueryRule
+metadata:
+  name: container-security-violations
+spec:
+  displayName: "Container Security Policy Violations"
+  description: "Alert on container security policy violations"
+  severity: 2  # Medium
+  enabled: true
+  evaluationFrequency: PT10M
+  windowSize: PT20M
+  scopes:
+    - "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.ContainerService/managedClusters/${AKS_CLUSTER_NAME}"
+
+  criteria:
+    allOf:
+      - query: |
+          AzureDiagnostics
+          | where Category == "kube-audit"
+          | where TimeGenerated > ago(20m)
+          | where responseStatus_code_d >= 400
+          | where verb_s in ("create", "update", "patch")
+          | where objectRef_resource_s in ("pods", "deployments", "services")
+          | summarize Violations = count() by user_username_s, bin(TimeGenerated, 5m)
+          | where Violations > 5
+        timeAggregation: Count
+        operator: GreaterThan
+        threshold: 0
+
+  actions:
+    - actionGroupId: "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.Insights/actionGroups/operations-team"
+
+---
+# Application Performance Degradation
+apiVersion: insights.azure.com/v1
+kind: ScheduledQueryRule
+metadata:
+  name: app-performance-degradation
+spec:
+  displayName: "Application Performance Degradation"
+  description: "Alert when application performance degrades significantly"
+  severity: 2  # Medium
+  enabled: true
+  evaluationFrequency: PT5M
+  windowSize: PT15M
+  scopes:
+    - "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.Insights/components/${APP_INSIGHTS_NAME}"
+
+  criteria:
+    allOf:
+      - query: |
+          AppRequests
+          | where TimeGenerated > ago(15m)
+          | summarize
+              AvgResponseTime = avg(DurationMs),
+              ErrorRate = 100.0 * countif(Success == false) / count(),
+              RequestCount = count()
+          | where AvgResponseTime > 5000 or ErrorRate > 10
+        timeAggregation: Count
+        operator: GreaterThan
+        threshold: 0
+
+  actions:
+    - actionGroupId: "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.Insights/actionGroups/operations-team"
+
+---
+# Database Security Events
+apiVersion: insights.azure.com/v1
+kind: ScheduledQueryRule
+metadata:
+  name: database-security-events
+spec:
+  displayName: "Database Security Events"
+  description: "Alert on suspicious database activities"
+  severity: 1  # High
+  enabled: true
+  evaluationFrequency: PT10M
+  windowSize: PT30M
+  scopes:
+    - "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.DBforPostgreSQL/flexibleServers/${DB_SERVER_NAME}"
+
+  criteria:
+    allOf:
+      - query: |
+          AzureDiagnostics
+          | where ResourceProvider == "MICROSOFT.DBFORPOSTGRESQL"
+          | where TimeGenerated > ago(30m)
+          | where Category == "PostgreSQLLogs"
+          | where Message contains "FATAL" or Message contains "ERROR" or Message contains "authentication failed"
+          | summarize SecurityEvents = count() by bin(TimeGenerated, 10m)
+          | where SecurityEvents > 10
+        timeAggregation: Count
+        operator: GreaterThan
+        threshold: 0
+
+  actions:
+    - actionGroupId: "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.Insights/actionGroups/security-team-medium"
+
+---
+# Network Security Group Violations
+apiVersion: insights.azure.com/v1
+kind: ScheduledQueryRule
+metadata:
+  name: nsg-violations
+spec:
+  displayName: "Network Security Group Violations"
+  description: "Alert on NSG rule violations and blocked traffic patterns"
+  severity: 2  # Medium
+  enabled: true
+  evaluationFrequency: PT15M
+  windowSize: PT1H
+  scopes:
+    - "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.Network/networkSecurityGroups/${NSG_NAME}"
+
+  criteria:
+    allOf:
+      - query: |
+          AzureNetworkAnalytics_CL
+          | where TimeGenerated > ago(1h)
+          | where FlowStatus_s == "D"  # Denied traffic
+          | summarize BlockedAttempts = count() by SrcIP_s, DestPort_s
+          | where BlockedAttempts > 50
+        timeAggregation: Count
+        operator: GreaterThan
+        threshold: 0
+
+  actions:
+    - actionGroupId: "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.Insights/actionGroups/security-team-medium"
+
+---
+# Resource Usage Anomalies
+apiVersion: insights.azure.com/v1
+kind: ScheduledQueryRule
+metadata:
+  name: resource-usage-anomalies
+spec:
+  displayName: "Abnormal Resource Usage"
+  description: "Alert on abnormal resource usage patterns that might indicate compromise"
+  severity: 2  # Medium
+  enabled: true
+  evaluationFrequency: PT15M
+  windowSize: PT1H
+  scopes:
+    - "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.ContainerService/managedClusters/${AKS_CLUSTER_NAME}"
+
+  criteria:
+    allOf:
+      - query: |
+          Perf
+          | where TimeGenerated > ago(1h)
+          | where ObjectName == "K8SContainer"
+          | where CounterName == "cpuUsageNanoCores"
+          | summarize AvgCPU = avg(CounterValue) by InstanceName, bin(TimeGenerated, 15m)
+          | where AvgCPU > 900000000  # 90% CPU usage
+        timeAggregation: Count
+        operator: GreaterThan
+        threshold: 0
+
+  actions:
+    - actionGroupId: "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.Insights/actionGroups/operations-team"
+
+---
+# Compliance Violations
+apiVersion: insights.azure.com/v1
+kind: ScheduledQueryRule
+metadata:
+  name: compliance-violations
+spec:
+  displayName: "Security Compliance Violations"
+  description: "Alert on security compliance policy violations"
+  severity: 1  # High
+  enabled: true
+  evaluationFrequency: PT30M
+  windowSize: PT1H
+  scopes:
+    - "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.OperationalInsights/workspaces/${WORKSPACE_NAME}"
+
+  criteria:
+    allOf:
+      - query: |
+          SecurityRecommendation
+          | where TimeGenerated > ago(1h)
+          | where RecommendationSeverity in ("High", "Critical")
+          | where RecommendationState == "Active"
+          | summarize Violations = count() by RecommendationDisplayName
+          | where Violations > 0
+        timeAggregation: Count
+        operator: GreaterThan
+        threshold: 0
+
+  actions:
+    - actionGroupId: "/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.Insights/actionGroups/compliance-team"

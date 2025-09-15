@@ -1,0 +1,58 @@
+# Hadolint configuration for Docker security linting
+# https://github.com/hadolint/hadolint
+
+# Dockerfile linting rules configuration
+failure-threshold: error
+
+# Rules to ignore (with good reasons)
+ignored:
+  # DL3008: Pin versions in apt get install (handled by base image)
+  # DL3009: Delete the apt-get lists after installing something (handled in multi-stage)
+  # DL3015: Avoid additional packages by specifying --no-install-recommends
+  # DL4006: Set the SHELL option -o pipefail before RUN with a pipe in
+
+# Override default rules
+override:
+  error:
+    - DL3002  # Last USER should not be root
+    - DL3020  # Use COPY instead of ADD for files and folders
+    - DL3025  # Use arguments JSON notation for CMD and ENTRYPOINT arguments
+    - DL3059  # Multiple consecutive RUN instructions
+  warning:
+    - DL3008  # Pin versions in apt get install
+    - DL3009  # Delete the apt-get lists after installing something
+    - DL3015  # Avoid additional packages by specifying --no-install-recommends
+  info:
+    - DL3006  # Always tag the version of an image explicitly
+  style:
+    - DL3010  # Use ADD for extracting archives into an image
+
+# Trusted registries for base images
+trusted-registries:
+  - docker.io
+  - registry.access.redhat.com
+  - gcr.io
+  - quay.io
+  - mcr.microsoft.com
+
+# Allowed base images (security approved)
+allowed-base-images:
+  - node:18-alpine
+  - node:18-slim
+  - python:3.11-alpine
+  - python:3.11-slim
+  - nginx:alpine
+  - redis:alpine
+  - postgres:alpine
+  - ubuntu:22.04
+  - debian:bullseye-slim
+
+# Security-focused rules to enforce
+strict-labels: true
+disable-ignore-pragma: false
+
+# Label schema requirements
+label-schema:
+  author: required
+  version: required
+  description: required

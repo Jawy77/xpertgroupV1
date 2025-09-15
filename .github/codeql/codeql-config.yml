@@ -1,0 +1,64 @@
+# CodeQL Configuration for XpertGroup
+name: "XpertGroup CodeQL Config"
+
+# Query suites to run
+queries:
+  - uses: security-and-quality
+  - uses: security-experimental
+
+# Paths to include in analysis
+paths:
+  - src/
+  - lib/
+  - app/
+  - scripts/
+  - infrastructure/
+
+# Paths to exclude from analysis
+paths-ignore:
+  - node_modules/
+  - vendor/
+  - dist/
+  - build/
+  - coverage/
+  - test/
+  - tests/
+  - '**/*.test.js'
+  - '**/*.spec.js'
+  - '**/*.min.js'
+  - '.terraform/'
+  - 'docs/'
+
+# Query filters
+query-filters:
+  - exclude:
+      id: js/weak-cryptographic-algorithm
+      # Exclude if using crypto for non-security purposes
+  - exclude:
+      id: js/hardcoded-credentials
+      # Will be handled by GitLeaks
+  - exclude:
+      id: js/shell-command-injection-from-environment
+      # Only in test files
+      paths:
+        - test/
+        - tests/
+
+# Compilation settings for compiled languages
+# Currently focused on JavaScript/TypeScript/Python
+compile:
+  # For JavaScript/TypeScript projects
+  javascript:
+    # No compilation needed for interpreted language
+    index:
+      # Use default indexing
+      include: "**/*.js"
+      include: "**/*.ts"
+      include: "**/*.jsx"
+      include: "**/*.tsx"
+      exclude: "**/node_modules/**"
+      exclude: "**/test/**"
+      exclude: "**/tests/**"
+
+# Custom query settings
+external-repository-token-stdin: false

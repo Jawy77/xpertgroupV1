@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+OWASP Dependency-Check Suppression File for XpertGroup
+This file contains suppression rules for false positives in dependency scanning.
+Only add suppressions after careful security review.
+
+Format: https://jeremylong.github.io/DependencyCheck/general/suppression.html
+-->
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+
+    <!-- Suppress false positives for development dependencies -->
+    <suppress>
+        <notes><![CDATA[
+        Development dependencies that are not included in production builds
+        ]]></notes>
+        <gav regex="true">.*:.*:.*</gav>
+        <cpe>cpe:/a:.*:.*:.*</cpe>
+        <vulnerabilityName regex="true">.*</vulnerabilityName>
+        <filePath regex="true">.*/(test|tests|spec|__tests__|dev-dependencies)/.*</filePath>
+    </suppress>
+
+    <!-- Suppress vulnerabilities in documentation generators -->
+    <suppress>
+        <notes><![CDATA[
+        Documentation tools not used in production
+        ]]></notes>
+        <gav regex="true">.*:(jsdoc|typedoc|documentation|swagger-ui-dist):.*</gav>
+        <vulnerabilityName regex="true">.*</vulnerabilityName>
+    </suppress>
+
+    <!-- Example: Suppress specific CVE after review and mitigation -->
+    <!--
+    <suppress>
+        <notes><![CDATA[
+        CVE-2023-XXXXX: This vulnerability affects a development dependency only.
+        The affected functionality is not exposed in production.
+        Risk accepted after security team review on 2024-01-01.
+        Review date: 2024-12-31
+        ]]></notes>
+        <packageUrl regex="true">^pkg:npm/package-name@.*</packageUrl>
+        <cve>CVE-2023-XXXXX</cve>
+    </suppress>
+    -->
+
+    <!-- Suppress false positives in test fixtures -->
+    <suppress>
+        <notes><![CDATA[
+        Test fixtures and mock data files
+        ]]></notes>
+        <filePath regex="true">.*/fixtures/.*</filePath>
+        <filePath regex="true">.*/mocks/.*</filePath>
+        <filePath regex="true">.*/stubs/.*</filePath>
+    </suppress>
+
+    <!-- Suppress vulnerabilities in build tools -->
+    <suppress>
+        <notes><![CDATA[
+        Build and development tools not included in production
+        ]]></notes>
+        <gav regex="true">.*:(webpack|babel|eslint|prettier|jest|mocha|chai|sinon):.*</gav>
+        <vulnerabilityName regex="true">.*</vulnerabilityName>
+    </suppress>
+
+    <!-- Suppress prototype pollution in development -->
+    <suppress until="2024-12-31">
+        <notes><![CDATA[
+        Prototype pollution vulnerabilities in development dependencies.
+        These are not exploitable in production as the affected packages
+        are only used during build time.
+        ]]></notes>
+        <cwe>1321</cwe>
+        <gav regex="true">.*:(lodash|minimist|yargs-parser):.*</gav>
+    </suppress>
+
+</suppressions>

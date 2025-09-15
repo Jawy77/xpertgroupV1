@@ -1,0 +1,113 @@
+# Dependencies
+node_modules/
+vendor/
+*.pyc
+__pycache__/
+.venv/
+venv/
+
+# Environment variables - NEVER COMMIT
+.env
+.env.local
+.env.staging
+.env.production
+*.env
+
+# Secrets and credentials - CRITICAL SECURITY
+*.key
+*.pem
+*.p12
+*.jks
+secrets/
+credentials/
+.aws/
+.azure/
+.gcp/
+config/secrets/
+
+# Build outputs
+dist/
+build/
+target/
+*.jar
+*.war
+*.ear
+out/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Terraform
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfplan.*
+.terraform/
+.terraform.lock.hcl
+
+# Docker
+*.log
+.docker/
+
+# Test coverage and reports
+coverage/
+*.lcov
+test-results/
+reports/
+
+# Security tools outputs
+.snyk
+.sonar/
+trivy-cache/
+nuclei-templates/
+
+# Temporary files
+*.tmp
+*.temp
+tmp/
+temp/
+
+# Package managers
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# Backup files
+*.backup
+*.bak

@@ -1,0 +1,76 @@
+# Example Terraform variables for XpertGroup
+# Copy this file to terraform.tfvars and customize for your environment
+
+# Project Configuration
+project_name = "xpertgroup"
+environment  = "dev"  # Options: dev, staging, prod
+location     = "East US"
+
+# Kubernetes Configuration
+kubernetes_version = "1.28"
+node_count        = 2
+node_vm_size      = "Standard_D2s_v5"
+
+# Application Node Pool
+app_node_count   = 3
+app_node_vm_size = "Standard_D4s_v5"
+
+# Auto-scaling Configuration
+enable_auto_scaling = true
+min_node_count     = 1
+max_node_count     = 10
+
+# Database Configuration
+db_admin_username = "xpertadmin"
+# IMPORTANT: Set a strong password that meets the validation requirements
+# - At least 12 characters
+# - Contains uppercase, lowercase, number, and special character
+db_admin_password = "YourSecurePassword123!"
+
+# Azure AD Configuration for AKS RBAC
+# Get these IDs from Azure AD Groups that should have admin access
+aks_admin_group_object_ids = [
+  # "12345678-1234-1234-1234-123456789012",  # DevOps Team
+  # "87654321-4321-4321-4321-210987654321"   # Security Team
+]
+
+# Monitoring Configuration
+log_retention_days    = 90
+backup_retention_days = 35
+
+# Security Features
+enable_container_insights = true
+enable_network_policy    = true
+enable_private_cluster   = true
+
+# Additional Tags
+tags = {
+  "BusinessUnit" = "IT"
+  "CostCenter"   = "Engineering"
+  "Owner"        = "security-team@xpertgroup.com"
+  "Compliance"   = "SOC2"
+}
+
+# Environment-specific examples:
+
+# Development Environment
+# environment = "dev"
+# node_count = 1
+# app_node_count = 2
+# db_admin_password = "DevPassword123!"
+
+# Staging Environment
+# environment = "staging"
+# node_count = 2
+# app_node_count = 3
+# db_admin_password = "StagingPassword123!"
+
+# Production Environment
+# environment = "prod"
+# node_count = 3
+# app_node_count = 5
+# min_node_count = 2
+# max_node_count = 20
+# db_admin_password = "ProductionPassword123!"
+# log_retention_days = 365
+# backup_retention_days = 35
